@@ -1,6 +1,6 @@
 {
   "name": "a11ying-ui",
-  "version": "2.0.14",
+  "version": "2.0.15",
   "description": "Shared design system for A11ying brand sites",
   "type": "module",
   "files": [
@@ -37,7 +37,7 @@
   "license": "MIT",
   "dependencies": {
     "qs-esm": "^8.0.2",
-    "sanitize-html": "^2.18.1"
+    "sanitize-html": "^2.18.2"
   },
   "peerDependencies": {
     "react": "^18.2.0 || ^19.0.0",
@@ -57,26 +57,31 @@
     "@fontsource/atkinson-hyperlegible": "^5.3.0",
     "@fontsource/lato": "^5.3.0",
     "@fontsource/satisfy": "^5.3.0",
-    "@playwright/test": "^1.64.1",
-    "@storybook/addon-a11y": "^10.6.3",
-    "@storybook/addon-docs": "^10.6.3",
-    "@storybook/addon-onboarding": "^10.6.3",
-    "@storybook/addon-vitest": "^10.6.3",
-    "@storybook/react-vite": "^10.6.3",
-    "@tailwindcss/vite": "^4.3.3",
+    "@playwright/test": "^1.65.0",
+    "@storybook/addon-a11y": "^10.6.7",
+    "@storybook/addon-docs": "^10.6.7",
+    "@storybook/addon-onboarding": "^10.6.7",
+    "@storybook/addon-vitest": "^10.6.7",
+    "@storybook/react-vite": "^10.6.7",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/sanitize-html": "^2.16.2",
-    "@vitest/browser": "^4.1.10",
-    "@vitest/browser-playwright": "^4.1.10",
-    "@vitest/coverage-v8": "^4.1.10",
-    "playwright": "^1.61.1",
+    "@vitest/browser": "^5.1.0",
+    "@vitest/browser-playwright": "^5.1.0",
+    "@vitest/coverage-v8": "^5.1.0",
+    "playwright": "^1.65.0",
     "prop-types": "^15.8.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "storybook": "^10.6.3",
-    "tailwindcss": "^4.3.3",
+    "storybook": "^10.6.7",
+    "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.10"
+    "vitest": "^5.1.0"
+  },
+  "overrides": {
+    "@storybook/react-vite": {
+      "@joshwooding/vite-plugin-react-docgen-typescript": "0.9.1"
+    }
   }
 }

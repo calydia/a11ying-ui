@@ -2489,7 +2489,7 @@ var Vn, Hn = g((() => {
 			};
 			if (e.index) n = this.positionInside(e.index);
 			else if (e.word) {
-				let r = t.slice(c(t, this.source.start), c(t, this.source.end)).indexOf(e.word);
+				let r = t.slice(c(t, this.source.start), this.rangeBy().end.offset).indexOf(e.word);
 				r !== -1 && (n = this.positionInside(r));
 			}
 			return n;
@@ -2523,7 +2523,7 @@ var Vn, Hn = g((() => {
 				offset: n.offset + 1
 			};
 			if (e.word) {
-				let i = t.slice(c(t, this.source.start), c(t, this.source.end)).indexOf(e.word);
+				let i = t.slice(c(t, this.source.start), r.offset).indexOf(e.word);
 				i !== -1 && (n = this.positionInside(i), r = this.positionInside(i + e.word.length));
 			} else e.start ? n = {
 				column: e.start.column,
@@ -3077,38 +3077,38 @@ var Vn, Hn = g((() => {
 		mapResolve(e) {
 			return /^\w+:\/\//.test(e) ? e : i(this.map.consumer().sourceRoot || this.map.root || ".", e);
 		}
-		origin(e, t, n, i) {
+		origin(e, t, n, a) {
 			if (!this.map) return !1;
-			let a = this.map.consumer(), o = a.originalPositionFor({
+			let o = this.map.consumer(), l = o.originalPositionFor({
 				column: t - 1,
 				line: e
 			});
-			if (!o.source) return !1;
-			let l;
+			if (!l.source) return !1;
+			let u;
 			if (typeof n == "number") {
-				let e = a.originalPositionFor({
-					column: i - 1,
+				let e = o.originalPositionFor({
+					column: a - 1,
 					line: n
 				});
-				e.source && (l = e);
+				e.source && (u = e);
 			}
-			let u;
-			u = r(o.source) ? c(o.source) : new URL(o.source, this.map.consumer().sourceRoot || c(this.map.mapFile));
-			let d = {
-				column: o.column + 1,
-				endColumn: l && l.column + 1,
-				endLine: l && l.line,
-				line: o.line,
-				url: u.toString()
+			let d;
+			d = r(l.source) ? c(l.source) : new URL(l.source, c(this.map.mapFile || i(".") + "/"));
+			let f = {
+				column: l.column + 1,
+				endColumn: u && u.column + 1,
+				endLine: u && u.line,
+				line: l.line,
+				url: d.toString()
 			};
-			if (u.protocol === "file:") {
-				if (s) d.file = s(u);
+			if (d.protocol === "file:") {
+				if (s) f.file = s(d);
 				else
  /* c8 ignore next 2 */
 				throw Error("file: protocol is not available in this PostCSS build");
 			}
-			let f = a.sourceContentFor(o.source);
-			return f && (d.source = f), d;
+			let p = o.sourceContentFor(l.source);
+			return p && (f.source = p), f;
 		}
 		toJSON() {
 			let e = {};
@@ -3879,6 +3879,7 @@ var Vn, Hn = g((() => {
 			return this.node ? this.node.error(this.text, {
 				index: this.index,
 				plugin: this.plugin,
+				start: this.start,
 				word: this.word
 			}).message : this.plugin ? this.plugin + ": " + this.text : this.text;
 		}
@@ -4047,7 +4048,7 @@ var Vn, Hn = g((() => {
 			return this.async().catch(e);
 		}
 		finally(e) {
-			return this.async().then(e, e);
+			return this.async().finally(e);
 		}
 		getAsyncError() {
 			throw Error("Use process(css).then(cb) to work with async plugins");
@@ -4327,7 +4328,7 @@ var Vn, Hn = g((() => {
 			return this.async().catch(e);
 		}
 		finally(e) {
-			return this.async().then(e, e);
+			return this.async().finally(e);
 		}
 		sync() {
 			if (this.error) throw this.error;
@@ -4347,7 +4348,7 @@ var Vn, Hn = g((() => {
 })), yr = /* @__PURE__ */ _(((e, t) => {
 	var n = nr(), r = _r(), i = vr(), a = or(), o = class {
 		constructor(e = []) {
-			this.version = "8.5.31", this.plugins = this.normalize(e);
+			this.version = "8.5.32", this.plugins = this.normalize(e);
 		}
 		normalize(e) {
 			let t = [];
@@ -4886,7 +4887,7 @@ var Vn, Hn = g((() => {
 				P.length && c.includes(this.tag) && P[P.length - 1].mediaChildren.push(this.tag);
 			};
 		}
-		t = Object.assign({}, w.defaults, t), t.parser = Object.assign({}, T, t.parser);
+		t = Object.assign({}, w.defaults, t), t.parser = Object.assign({}, T, t.parser), typeof e == "string" && !t.parser.xmlMode && (e = e.replaceAll("<![CDATA[", "<!&#91;CDATA["));
 		let te = p(t), k = function(e) {
 			return t.allowedTags === !1 || (t.allowedTags || []).indexOf(e) > -1;
 		};
@@ -5060,7 +5061,8 @@ var Vn, Hn = g((() => {
 				if (de(), F || I) return;
 				let n = P[P.length - 1], r;
 				if (n && (r = n.tag, e = n.innerText === void 0 ? e : n.innerText), t.disallowedTagsMode === "completelyDiscard" && !k(r)) e = "";
-				else if (r && k(r) && (t.disallowedTagsMode === "discard" || t.disallowedTagsMode === "completelyDiscard") && (r === "script" || r === "style")) D += e;
+				else if (r && k(r) && (t.disallowedTagsMode === "discard" || t.disallowedTagsMode === "completelyDiscard") && r === "script") D += e;
+				else if (r && k(r) && (t.disallowedTagsMode === "discard" || t.disallowedTagsMode === "completelyDiscard") && r === "style") D += P.some((e) => [e.tag, e.name].some((e) => e === "svg" || e === "math")) ? e.replace(/</g, "\\3c ") : e;
 				else if (r && k(r) && (t.disallowedTagsMode === "discard" || t.disallowedTagsMode === "completelyDiscard") && (r === "textarea" || r === "xmp")) D += r === "xmp" ? e.replace(/</g, "&lt;").replace(/>/g, "&gt;") : B(e, !1);
 				else if (r === "iframe" && !k(r) && t.disallowedTagsMode === "discard" && E < C) D += w(e, t, {
 					depth: N,
@@ -5133,7 +5135,7 @@ var Vn, Hn = g((() => {
 			return i ? i.index : Infinity;
 		}
 		function B(e, n) {
-			return typeof e != "string" && (e += ""), t.parser.decodeEntities && (e = e.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), n && (e = e.replace(/"/g, "&quot;"))), e = e.replace(/&(?![a-zA-Z0-9#]{1,20};)/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), n && (e = e.replace(/"/g, "&quot;")), e;
+			return typeof e != "string" && (e += ""), t.parser.decodeEntities && (e = e.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), n && (e = e.replace(/"/g, "&quot;"))), e = e.replace(/&(?![a-zA-Z0-9#]+;)/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), n && (e = e.replace(/"/g, "&quot;")), e;
 		}
 		function V(e, n) {
 			return s(n, {
@@ -5175,17 +5177,16 @@ var Vn, Hn = g((() => {
 			return V("meta", s);
 		}
 		function U(e, n) {
-			if (u.indexOf(W(e)) === -1) return !1;
+			if (!W(e).some((e) => u.includes(e))) return !1;
 			let r = t.allowedSchemesAppliedToAttributes || [];
 			return Object.keys(n || {}).some(function(e) {
-				if (W(e) !== "attributename") return !1;
-				let t = (n[e] || "").trim().toLowerCase(), i = t.slice(t.lastIndexOf(":") + 1);
-				return d.indexOf(i) !== -1 || r.indexOf(t) !== -1 || r.indexOf(i) !== -1;
+				if (!W(e).includes("attributename")) return !1;
+				let t = (n[e] || "").trim().toLowerCase();
+				return r.includes(t) || W(t).some((e) => d.includes(e) || r.includes(e));
 			});
 		}
 		function W(e) {
-			let t = e.toLowerCase();
-			return t.slice(t.lastIndexOf(":") + 1);
+			return e.toLowerCase().split(":").map((e) => e.trim());
 		}
 		function G(e) {
 			if (e = e.replace(/^(\w+:)?\s*[\\/]\s*[\\/]/, "$1//"), e.startsWith("relative:")) throw Error("relative: exploit attempt");
