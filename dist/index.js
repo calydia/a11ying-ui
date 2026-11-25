@@ -2083,8 +2083,8 @@ var Vn, Hn = g((() => {
 				let n = c + 1 + t, r = " " + (" " + n).slice(-u) + " | ";
 				if (n === this.line) {
 					if (e.length > 160) {
-						let t = Math.max(0, this.column - 20), n = Math.max(this.column + 20, this.endColumn + 20), s = e.slice(t, n), c = i(r.replace(/\d/g, " ")) + e.slice(0, Math.min(this.column - 1, 19)).replace(/[^\t]/g, " ");
-						return a(">") + i(r) + o(s) + "\n " + c + a("^");
+						let t = typeof this.endColumn == "number" ? this.endColumn : this.column, n = Math.max(0, this.column - 20), s = Math.max(this.column + 20, t + 20), c = e.slice(n, s), l = i(r.replace(/\d/g, " ")) + e.slice(0, Math.min(this.column - 1, 19)).replace(/[^\t]/g, " ");
+						return a(">") + i(r) + o(c) + "\n " + l + a("^");
 					}
 					let t = i(r.replace(/\d/g, " ")) + e.slice(0, this.column - 1).replace(/[^\t]/g, " ");
 					return a(">") + i(r) + o(e) + "\n " + t + a("^");
@@ -3290,7 +3290,7 @@ var Vn, Hn = g((() => {
 					for (; (n = this.css.indexOf("/*# sourceMappingURL=", t)) !== -1;) {
 						let r = this.css.indexOf("*/", n + 21);
 						if (r === -1) break;
-						for (; n > t && this.css[n - 1] === "\n";) n--;
+						if (r + 2 === this.css.length || /[\t\n\f\r ]/.test(this.css[r + 2])) for (; n > t && (this.css[n - 1] === "\n" || this.css[n - 1] === "\r");) n--;
 						e += this.css.slice(t, n), t = r + 2;
 					}
 					t > 0 && (this.css = e + this.css.slice(t));
@@ -3432,33 +3432,33 @@ var Vn, Hn = g((() => {
 		}
 	};
 })), dr = /* @__PURE__ */ _(((e, t) => {
-	var n = /[\t\n\f\r "#'()/;[\\\]{}]/g, r = /[\t\n\f\r !"#'():;@[\\\]{}]|\/(?=\*)/g, i = /.[\r\n"'(/\\]/, a = /[\da-f]/i;
+	var n = /[\t\n\f\r "#'()/;[\\\]{}]/g, r = /[\t\n\f\r !"#'():;@[\\\]{}]|\/(?=\*)/g, i = /.[\r\n"'(/\\]/, a = /[\da-f]/i, o = /(^|[\t\n\f\r "'(),/:;[\]{}])url$/i, s = /[\t\n\f\r ]*["']/y;
 	t.exports = function(e, t = {}) {
-		let o = e.css.valueOf(), s = t.ignoreErrors, c, l, u, d, f, p, m, h, g, _, v = o.length, y = 0, b = [], x = [], S = -1;
-		function C() {
+		let c = e.css.valueOf(), l = t.ignoreErrors, u, d, f, p, m, h, g, _, v = c.length, y = 0, b = [], x = -1;
+		function S() {
 			return y;
 		}
-		function w(t) {
+		function C(t) {
 			throw e.error("Unclosed " + t, y);
 		}
-		function T() {
-			return x.length === 0 && y >= v;
+		function w() {
+			return b.length === 0 && y >= v;
 		}
-		function E(e) {
-			if (x.length) return x.pop();
+		function T(e) {
+			if (b.length) return b.pop();
 			if (y >= v) return;
 			let t = e ? e.ignoreUnclosed : !1;
-			switch (c = o.charCodeAt(y), c) {
+			switch (u = c.charCodeAt(y), u) {
 				case 10:
 				case 32:
 				case 9:
 				case 13:
 				case 12:
-					d = y;
+					p = y;
 					do
-						d += 1, c = o.charCodeAt(d);
-					while (c === 32 || c === 10 || c === 9 || c === 13 || c === 12);
-					p = ["space", o.slice(y, d)], y = d - 1;
+						p += 1, u = c.charCodeAt(p);
+					while (u === 32 || u === 10 || u === 9 || u === 13 || u === 12);
+					h = ["space", c.slice(y, p)], y = p - 1;
 					break;
 				case 91:
 				case 93:
@@ -3467,8 +3467,8 @@ var Vn, Hn = g((() => {
 				case 58:
 				case 59:
 				case 41: {
-					let e = String.fromCharCode(c);
-					p = [
+					let e = String.fromCharCode(u);
+					h = [
 						e,
 						e,
 						y
@@ -3476,102 +3476,102 @@ var Vn, Hn = g((() => {
 					break;
 				}
 				case 40:
-					if (_ = b.length ? b.pop()[1] : "", g = o.charCodeAt(y + 1), _ === "url" && g !== 39 && g !== 34 && g !== 32 && g !== 10 && g !== 9 && g !== 12 && g !== 13) {
-						d = y;
+					if (s.lastIndex = y + 1, o.test(c.substring(y - 4, y)) && !s.test(c)) {
+						p = y;
 						do {
-							if (m = !1, d = o.indexOf(")", d + 1), d === -1) {
-								if (s || t) {
-									d = y;
+							if (g = !1, p = c.indexOf(")", p + 1), p === -1) {
+								if (l || t) {
+									p = y;
 									break;
 								}
-								w("bracket");
+								C("bracket");
 							}
-							for (h = d; o.charCodeAt(h - 1) === 92;) --h, m = !m;
-						} while (m);
-						p = [
+							for (_ = p; c.charCodeAt(_ - 1) === 92;) --_, g = !g;
+						} while (g);
+						h = [
 							"brackets",
-							o.slice(y, d + 1),
+							c.slice(y, p + 1),
 							y,
-							d
-						], y = d;
-					} else y <= S ? p = [
+							p
+						], y = p;
+					} else y <= x ? h = [
 						"(",
 						"(",
 						y
-					] : (d = o.indexOf(")", y + 1), l = o.slice(y, d + 1), d === -1 || i.test(l) ? (S = d === -1 ? v : d, p = [
+					] : (p = c.indexOf(")", y + 1), d = c.slice(y, p + 1), p === -1 || i.test(d) ? (x = p === -1 ? v : p, h = [
 						"(",
 						"(",
 						y
-					]) : (p = [
+					]) : (h = [
 						"brackets",
-						l,
+						d,
 						y,
-						d
-					], y = d));
+						p
+					], y = p));
 					break;
 				case 39:
 				case 34:
-					f = c === 39 ? "'" : "\"", d = y;
+					m = u === 39 ? "'" : "\"", p = y;
 					do {
-						if (m = !1, d = o.indexOf(f, d + 1), d === -1) {
-							if (s || t) {
-								d = y + 1;
+						if (g = !1, p = c.indexOf(m, p + 1), p === -1) {
+							if (l || t) {
+								p = y + 1;
 								break;
 							}
-							w("string");
+							C("string");
 						}
-						for (h = d; o.charCodeAt(h - 1) === 92;) --h, m = !m;
-					} while (m);
-					p = [
+						for (_ = p; c.charCodeAt(_ - 1) === 92;) --_, g = !g;
+					} while (g);
+					h = [
 						"string",
-						o.slice(y, d + 1),
+						c.slice(y, p + 1),
 						y,
-						d
-					], y = d;
+						p
+					], y = p;
 					break;
 				case 64:
-					n.lastIndex = y + 1, n.test(o), d = n.lastIndex === 0 ? o.length - 1 : n.lastIndex - 2, p = [
+					n.lastIndex = y + 1, n.test(c), p = n.lastIndex === 0 ? c.length - 1 : n.lastIndex - 2, h = [
 						"at-word",
-						o.slice(y, d + 1),
+						c.slice(y, p + 1),
 						y,
-						d
-					], y = d;
+						p
+					], y = p;
 					break;
 				case 92:
-					for (d = y, u = !0; o.charCodeAt(d + 1) === 92;) d += 1, u = !u;
-					if (c = o.charCodeAt(d + 1), u && c !== 47 && c !== 32 && c !== 10 && c !== 9 && c !== 13 && c !== 12 && (d += 1, a.test(o.charAt(d)))) {
-						for (; a.test(o.charAt(d + 1));) d += 1;
-						o.charCodeAt(d + 1) === 32 && (d += 1);
+					for (p = y, f = !0; c.charCodeAt(p + 1) === 92;) p += 1, f = !f;
+					if (u = c.charCodeAt(p + 1), f && u !== 47 && u !== 32 && u !== 10 && u !== 9 && u !== 13 && u !== 12 && (p += 1, a.test(c.charAt(p)))) {
+						for (; a.test(c.charAt(p + 1));) p += 1;
+						c.charCodeAt(p + 1) === 32 && (p += 1);
 					}
-					p = [
+					h = [
 						"word",
-						o.slice(y, d + 1),
+						c.slice(y, p + 1),
 						y,
-						d
-					], y = d;
+						p
+					], y = p;
 					break;
-				default: c === 47 && o.charCodeAt(y + 1) === 42 ? (d = o.indexOf("*/", y + 2) + 1, d === 0 && (s || t ? d = o.length : w("comment")), p = [
+				default: u === 47 && c.charCodeAt(y + 1) === 42 ? (p = c.indexOf("*/", y + 2) + 1, p === 0 && (l || t ? p = c.length : C("comment")), h = [
 					"comment",
-					o.slice(y, d + 1),
+					c.slice(y, p + 1),
 					y,
-					d
-				], y = d) : (r.lastIndex = y + 1, r.test(o), d = r.lastIndex === 0 ? o.length - 1 : r.lastIndex - 2, p = [
+					p
+				], y = p) : (r.lastIndex = y + 1, r.test(c), p = r.lastIndex === 0 ? c.length - 1 : r.lastIndex - 2, h = [
 					"word",
-					o.slice(y, d + 1),
+					c.slice(y, p + 1),
 					y,
-					d
-				], b.push(p), y = d);
+					p
+				], y = p);
 			}
-			return y++, p;
+			return y++, h;
 		}
-		function D(e) {
-			x.push(e);
+		function E(e) {
+			b.push(e);
 		}
 		return {
-			back: D,
-			endOfFile: T,
-			nextToken: E,
-			position: C
+			back: E,
+			endOfFile: w,
+			nextToken: T,
+			position: S
 		};
 	};
 })), fr = /* @__PURE__ */ _(((e, t) => {
@@ -4348,7 +4348,7 @@ var Vn, Hn = g((() => {
 })), yr = /* @__PURE__ */ _(((e, t) => {
 	var n = nr(), r = _r(), i = vr(), a = or(), o = class {
 		constructor(e = []) {
-			this.version = "8.5.32", this.plugins = this.normalize(e);
+			this.version = "8.5.33", this.plugins = this.normalize(e);
 		}
 		normalize(e) {
 			let t = [];
